@@ -395,14 +395,17 @@ $('login').addEventListener('cancel',e=>e.preventDefault());
 /* ---------- fotos ---------- */
 const drive=id=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1000';
 const hasPhoto=p=>!!(p?.foto||/^p\d{4}$/.test(p?.id||''));
-function photoInner(p){
+// Productos del PDF sin foto original del chat: usan solo la miniatura.
+const SIN_ORIGINAL=new Set(["p0001", "p0015", "p0030", "p0032", "p0036", "p0042", "p0071", "p0100", "p0116", "p0127", "p0149", "p0153", "p0256", "p0320", "p0390", "p0410", "p0497", "p0509", "p0512", "p0529", "p0630", "p0662", "p0705", "p0717", "p0728", "p0730", "p0737"]);
+function photoInner(p,big){
   if(p?.foto)return `<img src="${esc(drive(p.foto))}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
   if(!/^p\d{4}$/.test(p?.id||''))return '';
+  if(big&&!SIN_ORIGINAL.has(p.id))return `<img src="fotos/${p.id}.jpg" alt="" loading="lazy">`;
   const n=Number(p.id.slice(1))-1,s=Math.floor(n/100),k=n%100;
   return `<span class="spr" style="background-image:url(sheets/s${s}.jpg);background-position:${(k%10)/9*100}% ${Math.floor(k/10)/9*100}%"></span>`;
 }
 const thumb=(p,act)=>hasPhoto(p)?`<button type="button" class="pimg" ${act?'data-act="photo"':''} aria-label="Ver foto">${photoInner(p)}</button>`:'<span class="pimg none">sin foto</span>';
-function showPhoto(p){if(!hasPhoto(p))return;$('pvB').innerHTML=photoInner(p);$('pvT').textContent=p.nombre;$('pv').showModal()}
+function showPhoto(p){if(!hasPhoto(p))return;$('pvB').innerHTML=photoInner(p,true);$('pvT').textContent=p.nombre;$('pv').showModal()}
 async function shrink(file){
   const bmp=await createImageBitmap(file);const s=Math.min(1,1600/Math.max(bmp.width,bmp.height));
   const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
@@ -499,7 +502,7 @@ function openDlg(id){
   $('fN').value=p?.nombre||'';$('fD').value=p?.detalle||'';$('fS').value=p?.sku||'';
   $('fC').value=p?p.cantidad:0;$('fE').value=p?.effi||'';$('fO').value=p?.otros||'';$('fR').checked=!!p?.revisar;
   $('del').hidden=!p;$('dMov').hidden=!p;
-  $('fF').value='';const u=hasPhoto(p);$('fBig').hidden=!u;$('fBig').innerHTML=u?photoInner(p):'';
+  $('fF').value='';const u=hasPhoto(p);$('fBig').hidden=!u;$('fBig').innerHTML=u?photoInner(p,true):'';
   $('fFT').textContent=u?'Cambiar foto':'Agregar foto';$('fFH').textContent=u&&!p?.foto?'Foto del inventario del 12/12':'';
   $('fInfo').textContent=p?((p.actualizado?'Último cambio: '+new Date(p.actualizado).toLocaleString('es-CO'):'Sin cambios desde la carga inicial')+(p.origen?' · Origen: '+p.origen:'')):'';
   $('histBox').hidden=!p;
