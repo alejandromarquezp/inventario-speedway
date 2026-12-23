@@ -528,7 +528,7 @@ function list(){
   let a=[...items.values()];
   if(st.f==='constock')a=a.filter(p=>p.cantidad>0);
   if(st.f==='agotados')a=a.filter(p=>!(p.cantidad>0));
-  if(st.f==='sinsku')a=a.filter(p=>!p.sku);
+  if(st.f==='sinsku')a=a.filter(p=>!p.sku&&!p.tienda);
   if(st.f==='revisar')a=a.filter(p=>p.revisar);
   if(q){const ws=q.split(/\s+/);a=a.filter(p=>ws.every(w=>p._h.includes(w)))}
   const by={nombre:(x,y)=>x.nombre.localeCompare(y.nombre,'es',{sensitivity:'base'}),
@@ -565,7 +565,7 @@ function patch(p){
   r.classList.toggle('zero',!(p.cantidad>0));
 }
 function kpis(){
-  let u=0,z=0,s=0;for(const p of items.values()){u+=p.cantidad||0;if(!(p.cantidad>0))z++;if(!p.sku)s++}
+  let u=0,z=0,s=0;for(const p of items.values()){u+=p.cantidad||0;if(!(p.cantidad>0))z++;if(!p.sku&&!p.tienda)s++}
   $('kU').textContent=loaded?fmt(u):'–';$('kP').textContent=loaded?fmt(items.size):'–';
   $('kZ').textContent=loaded?fmt(z):'–';$('kS').textContent=loaded?fmt(s):'–';
   document.querySelectorAll('.fig').forEach((b,i)=>b.setAttribute('aria-pressed',String(i!==1&&b.dataset.f===st.f)));
