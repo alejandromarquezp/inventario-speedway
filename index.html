@@ -61,7 +61,7 @@ select{max-width:160px;height:44px;padding:0 8px;border:1px solid var(--line);ba
 /* lista de productos */
 #list{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
 #list:has(.empty){background:none;box-shadow:none}
-.hd,.row{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.hd,.row{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .row:hover{background:color-mix(in srgb,var(--zone) 55%,transparent)}
 .hd{font-size:12px;color:var(--mute);font-weight:600;padding:0 16px 6px;border:0;text-transform:uppercase;letter-spacing:.04em}
@@ -78,14 +78,10 @@ select{max-width:160px;height:44px;padding:0 8px;border:1px solid var(--line);ba
 .tag{font-size:11.5px;line-height:1;padding:4px 7px;border-radius:6px;background:var(--ambz);color:var(--amb);font-weight:600}
 .sku{font-variant-numeric:tabular-nums}
 .ph{color:var(--mute)}
-.qty{display:flex;align-items:center;justify-content:center;gap:4px}
-.qty button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;cursor:pointer;line-height:1;color:var(--ink);transition:background .12s}
-.qty button:hover{background:var(--lime);border-color:var(--lime);color:#171a1d}
-.qty button:active{transform:scale(.94)}
-.qty input{width:56px;height:40px;text-align:center;font:600 18px Inter,system-ui,sans-serif;border:1px solid transparent;background:none;border-radius:8px;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
-.qty input::-webkit-inner-spin-button{display:none}
-.qty input:hover,.qty input:focus{border-color:var(--line);background:var(--zone)}
-.row.zero .qty input{color:var(--red)}
+.qty{display:flex;align-items:center;justify-content:center;gap:6px}
+.qty b{font:600 18px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.qty small{display:none;font-size:12px;color:var(--mute)}
+.row.zero .qty b{color:var(--red)}
 .row.flash{animation:fl 1s}
 @keyframes fl{from{background:var(--zone)}}
 @media (prefers-reduced-motion:reduce){.row.flash{animation:none}}
@@ -102,8 +98,8 @@ select{max-width:160px;height:44px;padding:0 8px;border:1px solid var(--line);ba
 #list.grid .info{padding:10px 12px 4px}
 #list.grid .nm{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #list.grid .dt{display:none}
-#list.grid .qty{padding:6px 8px 10px;justify-content:space-between}
-#list.grid .qty button{width:38px;height:38px}
+#list.grid .qty{padding:6px 12px 12px;justify-content:space-between}
+#list.grid .qty small{display:block}
 #list.grid .pimg.none{font-size:13px}
 .more{display:flex;justify-content:center;padding:18px 0 40px}
 .empty{padding:40px 0;text-align:center;color:var(--mute)}
@@ -134,10 +130,10 @@ select{max-width:160px;height:44px;padding:0 8px;border:1px solid var(--line);ba
  .row{grid-template-columns:minmax(0,1fr) auto;padding:10px 12px;gap:8px}
  .c1{gap:10px}
  .pimg{width:44px;height:78px}
- .qty input{width:40px}
- .qty button{width:38px;height:38px}
+ .qty{flex-direction:column;gap:0}
+ .qty small{display:block}
+ #list.grid .qty{flex-direction:row}
  #list.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- #list.grid .qty input{width:36px}
 }
 /* botón flotante (celular) */
 .fab{display:none;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:8;height:54px;padding:0 20px 0 16px;border:0;border-radius:999px;background:var(--lime);color:#171a1d;font-weight:700;font-size:16px;box-shadow:0 6px 20px rgba(23,26,29,.35);cursor:pointer}
@@ -214,7 +210,9 @@ label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px;font-weig
 .photo input{position:absolute;opacity:0;width:1px;height:1px}
 .photo:has(input:focus-visible){outline:3px solid #ffb300}
 .fprev{display:block;max-width:100%;max-height:180px;margin-top:8px;border-radius:10px}
-.opt{margin-top:12px}.opt summary{cursor:pointer;min-height:32px;color:var(--cob2);font-weight:500}
+.opt{margin-top:12px}.opt select{max-width:none}
+.dt a,.hist a{color:var(--cob2)}
+.opt summary{cursor:pointer;min-height:32px;color:var(--cob2);font-weight:500}
 .thumb{width:34px;height:60px;object-fit:cover;border-radius:6px;display:block}
 .res .pimg{width:25px;height:44px;float:left;margin-right:10px;border-radius:5px}
 .pf{display:flex;gap:14px;align-items:flex-end;margin-bottom:4px}
@@ -338,9 +336,9 @@ label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px;font-weig
   <input class="f" id="fD" autocomplete="off">
   <div class="two">
    <div><label for="fS">SKU</label><input class="f" id="fS" autocomplete="off" placeholder="MCO… o B0…"></div>
-   <div><label for="fC">Cantidad</label><input class="f" id="fC" type="number" min="0" step="1" inputmode="numeric" value="0"></div>
+   <div id="fCB"><label for="fC">Cantidad inicial</label><input class="f" id="fC" type="number" min="0" step="1" inputmode="numeric" value="0"></div>
   </div>
-  <p class="hint">Puedes poner varios SKU separados por coma. Si cambias la cantidad aquí, queda registrada como ajuste.</p>
+  <p class="hint">Puedes poner varios SKU separados por coma.<span id="fCH"> La existencia solo se cambia registrando un movimiento.</span></p>
   <div class="two">
    <div><label for="fE">Código Effi</label><input class="f" id="fE" autocomplete="off" inputmode="numeric"></div>
    <div><label for="fO">Otros códigos</label><input class="f" id="fO" autocomplete="off"></div>
@@ -378,10 +376,11 @@ label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px;font-weig
    <div><label for="mF">Foto</label><label class="photo" id="mFL"><input type="file" id="mF" accept="image/*" capture="environment"><span id="mFT">Tomar o subir foto</span></label></div>
   </div>
   <img id="mFP" class="fprev" alt="Foto del movimiento" hidden>
-  <details class="opt"><summary>Motivo y referencia (opcional)</summary>
+  <details class="opt" id="mOpt"><summary>Motivo y referencia (opcional)</summary>
    <label for="mM">Motivo</label><select class="f" id="mM"></select>
-   <label for="mRef">Referencia (pedido, factura, guía, proveedor)</label>
-   <input class="f" id="mRef" autocomplete="off">
+   <label for="mRef" id="mRefL">Referencia (pedido, factura, guía, proveedor)</label>
+   <input class="f" id="mRef" autocomplete="off" aria-describedby="mRefE">
+   <p class="hint" id="mRefE" role="alert" style="color:var(--red);font-size:14px" hidden>Pega el link de la orden cancelada. Debe empezar por https://</p>
    <label for="mN">Nota</label>
    <input class="f" id="mN" autocomplete="off">
   </details>
@@ -429,17 +428,19 @@ const pad=n=>String(n).padStart(2,'0');
 const fDate=t=>{const d=new Date(t);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`};
 const fTime=t=>{const d=new Date(t);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const PAGE=120;
+const ORDEN_CANCELADA='Orden original cancelada'; // exige el link de la orden (también lo valida Code.gs)
 const MOTIVOS={
-  entrada:['','Compra / recepción de mercancía','Devolución de cliente','Traslado desde otra bodega','Otro'],
+  entrada:['','Compra / recepción de mercancía','Devolución de cliente',ORDEN_CANCELADA,'Traslado desde otra bodega','Otro'],
   salida:['','Venta','Envío a cliente','Devolución a proveedor','Dañado o vencido','Uso interno / muestra','Traslado a otra bodega','Otro'],
   ajuste:['','Conteo físico','Corrección de error','Otro']};
+const isUrl=s=>/^https?:\/\/[^\s\/]+\.[^\s]+$/i.test(s||'');
+const refHTML=r=>isUrl(r)?`<a href="${esc(r)}" target="_blank" rel="noopener">Ver orden</a>`:'';
 const TIPO={entrada:'Entrada',salida:'Salida',ajuste:'Ajuste'};
 const API=(window.INVENTARIO_API||'').trim();
 
 const store={get:k=>{try{return localStorage.getItem('inv.'+k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem('inv.'+k,v)}catch(e){}}};
 let clave=store.get('clave'),yo=store.get('nombre');
 let items=new Map(),shown=PAGE,editing=null,loaded=false,movs=[],mShown=150,lastSync=0,busy=0;
-const pend=new Map();
 const st={q:'',f:'todos',o:'nombre',v:store.get('vista')==='fotos'?'fotos':'lista'};
 
 function toast(msg){
@@ -460,7 +461,7 @@ async function load(quiet){
     const r=await fetch(API+'?clave='+encodeURIComponent(clave)+'&_='+Date.now());
     const j=await r.json();
     if(!j.ok){if(/clave/i.test(j.error||'')){showLogin('La clave no es correcta.');return}throw new Error(j.error)}
-    if(busy||pend.size)return; // no pisar cambios que aún se están guardando
+    if(busy)return; // no pisar cambios que aún se están guardando
     const m=new Map();for(const d of j.productos)m.set(d.id,prep(d));
     items=m;movs=(j.movimientos||[]).filter(x=>x.t).sort((a,b)=>b.t-a.t);
     loaded=true;lastSync=Date.now();syncNote();render();renderMovs();
@@ -531,7 +532,7 @@ function rowHTML(p){
   const ch=(p.sku?p.sku.split(/\s*,\s*/).filter(Boolean).map(x=>`<span class="chip sku">${esc(x)}</span>`).join(''):'')+(p.effi?`<span class="chip">Effi ${esc(p.effi)}</span>`:'')+(p.revisar?'<span class="tag">Revisar</span>':'');
   return `<div class="row${p.cantidad>0?'':' zero'}" data-id="${esc(p.id)}">
    <div class="c1">${thumb(p,1)}<div class="info"><button class="nm" data-act="edit">${esc(p.nombre)}</button>${p.detalle?`<div class="dt">${esc(p.detalle)}</div>`:''}<div class="chips">${ch}</div></div></div>
-   <div class="c4 qty"><button data-act="dec" aria-label="Restar uno">−</button><input type="number" min="0" inputmode="numeric" value="${int(p.cantidad)}" aria-label="Cantidad de ${esc(p.nombre)}"><button data-act="inc" aria-label="Sumar uno">+</button></div>
+   <div class="c4 qty"><small>Existencia</small><b>${fmt(p.cantidad)}</b></div>
   </div>`;
 }
 let lastKey='';
@@ -542,9 +543,7 @@ function render(){
   document.querySelectorAll('.vt button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.v)));
   if(key!==lastKey){
     lastKey=key;
-    const ae=document.activeElement,aid=ae?.closest?.('.row')?.dataset.id,isQ=ae?.tagName==='INPUT'&&ae.closest('.qty');
     L.innerHTML=vis.length?vis.map(rowHTML).join(''):`<p class="empty">${loaded?'No hay productos que coincidan.':(API?'Cargando…':'')}</p>`;
-    if(aid&&isQ)L.querySelector(`.row[data-id="${CSS.escape(aid)}"] .qty input`)?.focus();
   }else for(const p of vis)patch(p);
   $('moreB').hidden=a.length<=shown;
   $('moreB').textContent=`Ver más (${fmt(a.length-shown)} restantes)`;
@@ -553,8 +552,7 @@ function render(){
 }
 function patch(p){
   const r=$('list').querySelector(`.row[data-id="${CSS.escape(p.id)}"]`);if(!r)return;
-  const inp=r.querySelector('.qty input');
-  if(document.activeElement!==inp)inp.value=int(p.cantidad);
+  r.querySelector('.qty b').textContent=fmt(p.cantidad);
   r.classList.toggle('zero',!(p.cantidad>0));
 }
 function kpis(){
@@ -570,35 +568,12 @@ function prep(d){
   return p;
 }
 
-/* cambio rápido con + / − o escribiendo la cantidad: se junta y se manda como un movimiento */
-function setQty(id,val,how){
-  val=int(val);
-  const p=items.get(id);if(!p||!loaded)return;
-  const e=pend.get(id)||{base:p.cantidad,how};
-  if(how==='typed')e.how='typed';
-  clearTimeout(e.t);e.val=val;p.cantidad=val;pend.set(id,e);render();
-  e.t=setTimeout(()=>flush(id),1200);
-}
-async function flush(id){
-  const e=pend.get(id);if(!e||e.busy)return;
-  e.busy=true;const v=e.val,base=e.base;
-  try{
-    if(v!==base){
-      if(e.how==='typed')await api({accion:'movimiento',id,tipo:'ajuste',cantidad:v,motivo:'Corrección manual en la lista'});
-      else await api({accion:'movimiento',id,tipo:v>base?'entrada':'salida',cantidad:Math.abs(v-base),motivo:'Ajuste rápido (+/−)'});
-    }
-    e.base=v;
-  }catch(err){toast('No se guardó: '+err.message);pend.delete(id);load(true);return}
-  e.busy=false;
-  if(e.val!==v)flush(id);else{pend.delete(id);if(!pend.size)load(true)}
-}
-
 /* ---------- ficha de producto ---------- */
 function openDlg(id){
   editing=id;const p=id?items.get(id):null;
   $('dT').textContent=p?'Editar producto':'Nuevo producto';
   $('fN').value=p?.nombre||'';$('fD').value=p?.detalle||'';$('fS').value=p?.sku||'';
-  $('fC').value=p?p.cantidad:0;$('fE').value=p?.effi||'';$('fO').value=p?.otros||'';$('fR').checked=!!p?.revisar;
+  $('fC').value=0;$('fCB').hidden=!!p;$('fCH').hidden=!p;$('fE').value=p?.effi||'';$('fO').value=p?.otros||'';$('fR').checked=!!p?.revisar;
   $('del').hidden=!p;$('dMov').hidden=!p;
   $('fF').value='';const u=hasPhoto(p);$('fBig').hidden=!u;$('fBig').innerHTML=u?photoInner(p,true):'';
   $('fFT').textContent=u?'Cambiar foto':'Agregar foto';$('fFH').textContent=u&&!p?.foto?'Foto del inventario del 12/12':'';
@@ -606,14 +581,15 @@ function openDlg(id){
   $('histBox').hidden=!p;
   if(p){
     const a=movs.filter(m=>m.pid===p.id);
-    $('hist').innerHTML=a.length?a.slice(0,15).map(m=>`<div><span>${fDate(m.t)} ${fTime(m.t)}</span><span class="dl ${m.delta>0?'p':m.delta<0?'n':''}" style="font-size:14px">${m.delta>0?'+':''}${fmt(m.delta)}</span><span>${m.foto?`<a href="https://drive.google.com/file/d/${encodeURIComponent(m.foto)}/view" target="_blank" rel="noopener">foto</a> · `:''}${esc(TIPO[m.tipo]||m.tipo)}${m.motivo?' · '+esc(m.motivo):''}${m.ref?' · '+esc(m.ref):''}${m.por?' · '+esc(m.por):''} <span class="ph">(${fmt(m.antes)} → ${fmt(m.despues)})</span></span></div>`).join(''):'<div><span class="ph" style="grid-column:1/-1">Todavía no hay movimientos registrados para este producto.</span></div>';
+    $('hist').innerHTML=a.length?a.slice(0,15).map(m=>`<div><span>${fDate(m.t)} ${fTime(m.t)}</span><span class="dl ${m.delta>0?'p':m.delta<0?'n':''}" style="font-size:14px">${m.delta>0?'+':''}${fmt(m.delta)}</span><span>${m.foto?`<a href="https://drive.google.com/file/d/${encodeURIComponent(m.foto)}/view" target="_blank" rel="noopener">foto</a> · `:''}${esc(TIPO[m.tipo]||m.tipo)}${m.motivo?' · '+esc(m.motivo):''}${m.ref?' · '+(refHTML(m.ref)||esc(m.ref)):''}${m.por?' · '+esc(m.por):''} <span class="ph">(${fmt(m.antes)} → ${fmt(m.despues)})</span></span></div>`).join(''):'<div><span class="ph" style="grid-column:1/-1">Todavía no hay movimientos registrados para este producto.</span></div>';
   }
   $('dlg').showModal();setTimeout(()=>$('fN').focus(),30);
 }
 $('frm').addEventListener('submit',async ev=>{
   ev.preventDefault();if(!loaded){toast('Sin conexión con la Google Sheet.');return}
   const d={nombre:$('fN').value.trim(),detalle:$('fD').value.trim(),sku:$('fS').value.trim().toUpperCase(),effi:$('fE').value.trim(),otros:$('fO').value.trim(),
-    cantidad:int($('fC').value),revisar:$('fR').checked};
+    // al editar se manda la existencia actual: el conector anterior pondría 0 si faltara; el nuevo la ignora
+    cantidad:editing?items.get(editing)?.cantidad??0:int($('fC').value),revisar:$('fR').checked};
   if(!d.nombre){$('fN').focus();return}
   const dup=d.sku&&[...items.values()].find(p=>p.id!==editing&&p.sku&&p.sku.split(/\s*,\s*/).some(s=>d.sku.split(/\s*,\s*/).includes(s)));
   if(dup&&!$('frm').dataset.ok){$('frm').dataset.ok='1';toast(`El SKU ya está en «${dup.nombre}». Pulsa Guardar otra vez para guardarlo igual.`);return}
@@ -623,7 +599,6 @@ $('frm').addEventListener('submit',async ev=>{
     const ff=$('fF').files[0];
     if(ff){$('save').textContent='Subiendo foto…';d.foto=await shrink(ff)}
     $('save').textContent='Guardando…';
-    if(editing)pend.delete(editing);
     await api({accion:'producto',id:editing||'',...d});
     $('dlg').close();toast('Guardado');
   }catch(err){toast('No se pudo guardar: '+err.message)}
@@ -663,7 +638,12 @@ function setMType(){
   const t=mType();
   $('mM').innerHTML=MOTIVOS[t].map(m=>`<option value="${esc(m)}">${m?esc(m):'Sin especificar'}</option>`).join('');
   $('mQL').textContent=t==='entrada'?'Unidades que entran':t==='salida'?'Unidades que salen':'Cantidad contada (existencia real)';
-  preview();
+  setMotivo();preview();
+}
+function setMotivo(){
+  const o=$('mM').value===ORDEN_CANCELADA;
+  $('mRefL').textContent=o?'Link de la orden (obligatorio)':'Referencia (pedido, factura, guía, proveedor)';
+  $('mRef').placeholder=o?'https://…':'';$('mRef').inputMode=o?'url':'text';$('mRef').setAttribute('aria-required',String(o));$('mRefE').hidden=true;
 }
 function pickProd(pid){
   mPid=pid;const p=pid?items.get(pid):null;
@@ -692,6 +672,8 @@ $('mP').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$(
 $('mRes').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b){pickProd(b.dataset.id);$('mQ').focus()}});
 $('mChg').onclick=()=>{pickProd(null);$('mP').focus()};
 document.querySelectorAll('input[name=mT]').forEach(r=>r.addEventListener('change',setMType));
+$('mM').addEventListener('change',setMotivo);
+$('mRef').addEventListener('input',()=>$('mRefE').hidden=true);
 $('mQ').addEventListener('input',preview);
 $('mCancel').onclick=()=>$('mdl').close();
 async function saveMov(again){
@@ -703,16 +685,16 @@ async function saveMov(again){
   const b=t==='entrada'?a+q:t==='salida'?a-q:q;
   if(t!=='ajuste'&&q===0){toast('La cantidad debe ser mayor que cero.');$('mQ').focus();return}
   if(b<0){preview();$('mQ').focus();return}
+  if($('mM').value===ORDEN_CANCELADA&&!isUrl($('mRef').value.trim())){$('mOpt').open=true;$('mRefE').hidden=false;$('mRef').focus();return}
   $('mSave').disabled=$('mMore').disabled=true;busy++;
   try{
     let foto='';const f=$('mF').files[0];
     if(f){$('mSave').textContent='Subiendo foto…';foto=await shrink(f)}
     $('mSave').textContent='Guardando…';
-    const e=pend.get(p.id);if(e){clearTimeout(e.t);pend.delete(p.id)}
     const r=await api({accion:'movimiento',id:p.id,tipo:t,cantidad:q,motivo:$('mM').value,ref:$('mRef').value.trim(),nota:$('mN').value.trim(),foto});
     p.cantidad=r.despues;render();
     toast(`${TIPO[t]} registrada: ${p.nombre} (${fmt(r.antes)} → ${fmt(r.despues)})`);
-    if(again){const keepT=t,keepM=$('mM').value,keepR=$('mRef').value;$('mfrm').reset();clearPhoto();document.querySelector(`input[name=mT][value=${keepT}]`).checked=true;setMType();$('mM').value=keepM;$('mRef').value=keepR;pickProd(null);$('mP').focus()}
+    if(again){const keepT=t,keepM=$('mM').value,keepR=$('mRef').value;$('mfrm').reset();clearPhoto();document.querySelector(`input[name=mT][value=${keepT}]`).checked=true;setMType();$('mM').value=keepM;setMotivo();$('mRef').value=keepR;pickProd(null);$('mP').focus()}
     else $('mdl').close();
   }catch(err){toast('No se guardó el movimiento: '+err.message)}
   busy--;$('mSave').textContent='Guardar';$('mSave').disabled=$('mMore').disabled=false;load(true);
@@ -739,7 +721,7 @@ const isWaRef=r=>/^IMG-\d{8}-WA\d+\.jpe?g$/i.test(r||'');
 function movHTML(m){
   const p=items.get(m.pid),unk=!m.pid;
   const ph=m.foto?`<a class="mph" href="https://drive.google.com/file/d/${encodeURIComponent(m.foto)}/view" target="_blank" rel="noopener" title="Ver foto del movimiento"><img src="${esc(drive(m.foto))}" alt="Foto" loading="lazy" referrerpolicy="no-referrer"></a>`:(p&&hasPhoto(p)?`<span class="pimg">${photoInner(p)}</span>`:'<span class="pimg none">—</span>');
-  const det=[m.motivo,m.ref&&!isWaRef(m.ref)?'Ref. '+m.ref:'',m.nota].filter(Boolean).map(esc).join(' · ');
+  const det=[esc(m.motivo),refHTML(m.ref)||(m.ref&&!isWaRef(m.ref)?'Ref. '+esc(m.ref):''),esc(m.nota)].filter(Boolean).join(' · ');
   return `<div class="mv t-${esc(m.tipo)}${unk?' unk':''}">
     <div class="m1 when">${fTime(m.t)}</div>
     <div class="m2">${ph}<div><button class="nm" data-pid="${esc(m.pid)}">${esc(m.nombre)}</button><div class="dt">${det||'<span class="ph">Sin motivo</span>'}</div><span class="mt">${fTime(m.t)}${m.por?' · '+esc(m.por):''}</span></div></div>
@@ -782,11 +764,7 @@ $('list').addEventListener('click',e=>{
   const id=b.closest('.row').dataset.id,p=items.get(id);if(!p)return;
   if(b.dataset.act==='edit')openDlg(id);
   if(b.dataset.act==='photo')showPhoto(p);
-  if(b.dataset.act==='inc')setQty(id,p.cantidad+1,'quick');
-  if(b.dataset.act==='dec')setQty(id,p.cantidad-1,'quick');
 });
-$('list').addEventListener('change',e=>{if(e.target.matches('.qty input'))setQty(e.target.closest('.row').dataset.id,e.target.value,'typed')});
-$('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.qty input'))e.target.blur()});
 let qT;
 $('q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(()=>{st.q=$('q').value;shown=PAGE;render()},120)});
 $('flt').addEventListener('change',()=>{st.f=$('flt').value;shown=PAGE;render()});

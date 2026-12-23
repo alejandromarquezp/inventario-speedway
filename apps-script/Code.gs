@@ -16,6 +16,7 @@ const HOJA_P = 'Productos';
 const HOJA_M = 'Movimientos';
 const COL_P = ['ID', 'Nombre', 'Detalle', 'SKU', 'Effi', 'Otros códigos', 'Cantidad', 'Revisar', 'Foto', 'Actualizado', 'Origen'];
 const COL_M = ['Fecha', 'ID producto', 'Producto', 'SKU', 'Tipo', 'Cantidad', 'Antes', 'Después', 'Motivo', 'Referencia', 'Nota', 'Foto', 'Registró'];
+const ORDEN_CANCELADA = 'Orden original cancelada'; // motivo que exige el link de la orden
 const MAX_MOV = 3000; // movimientos que se mandan a la app (los más recientes)
 
 function instalar() {
@@ -126,6 +127,7 @@ function movimiento_(b) {
   let despues = b.tipo === 'entrada' ? antes + q : b.tipo === 'salida' ? antes - q : q;
   if (b.tipo !== 'ajuste' && q === 0) throw new Error('La cantidad debe ser mayor que cero');
   if (despues < 0) throw new Error('No hay suficientes unidades: hay ' + antes);
+  if (b.motivo === ORDEN_CANCELADA && !/^https?:\/\/\S+$/i.test(String(b.ref || '').trim())) throw new Error('Falta el link de la orden cancelada');
   const foto = guardarFoto_(b.foto, r[1] + ' ' + Utilities.formatDate(new Date(), 'America/Bogota', 'yyyy-MM-dd HHmm'));
   sh.getRange(row, 7).setValue(despues);
   sh.getRange(row, 10).setValue(new Date());
@@ -133,7 +135,8 @@ function movimiento_(b) {
   return { antes, despues };
 }
 
-/** b: {id (vacío = nuevo), nombre, detalle, sku, effi, otros, cantidad, revisar, foto (base64), por} */
+/** b: {id (vacío = nuevo), nombre, detalle, sku, effi, otros, cantidad, revisar, foto (base64), por}
+ *  cantidad solo cuenta al crear; en un producto existente la existencia cambia únicamente con movimiento_. */
 function guardarProducto_(b) {
   const sh = SpreadsheetApp.getActive().getSheetByName(HOJA_P);
   const nombre = String(b.nombre || '').trim();
@@ -149,13 +152,10 @@ function guardarProducto_(b) {
   }
   const row = filaDe_(sh, b.id);
   if (!row) throw new Error('El producto ya no existe');
-  const r = sh.getRange(row, 1, 1, COL_P.length).getDisplayValues()[0];
-  const antes = Number(String(r[6]).replace(/[^\d-]/g, '')) || 0;
   sh.getRange(row, 2, 1, 5).setNumberFormat('@').setValues([[nombre, b.detalle || '', b.sku || '', b.effi || '', b.otros || '']]);
-  sh.getRange(row, 7, 1, 2).setValues([[cant, b.revisar ? 'Sí' : '']]);
+  sh.getRange(row, 8).setValue(b.revisar ? 'Sí' : '');
   if (foto) sh.getRange(row, 9).setValue(foto);
   sh.getRange(row, 10).setValue(new Date());
-  if (cant !== antes) registrar_({ id: b.id, nombre, sku: b.sku }, 'ajuste', antes, cant, 'Corrección en la ficha del producto', '', '', '', b.por);
   return { id: b.id };
 }
 
