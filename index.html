@@ -71,6 +71,10 @@ select{max-width:160px;height:44px;padding:0 8px;border:1px solid var(--line);ba
 .dt{font-size:13px;color:var(--mute);margin-top:2px;overflow-wrap:anywhere}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 .chips:empty{display:none}
+.shop{display:block;font-size:12.5px;margin-top:4px;color:var(--mute);text-decoration:none;overflow-wrap:anywhere}
+.shop b{color:var(--ink);font-weight:500}
+.shop:hover b{text-decoration:underline}
+#list.grid .shop{display:none}
 .chip{font-size:11.5px;line-height:1;padding:4px 7px;border-radius:6px;background:var(--zone);color:var(--mute);font-variant-numeric:tabular-nums;font-weight:500}
 .chip.sku{background:light-dark(#edf5df,#26331a);color:light-dark(#3e561a,#c6e39a)}
 .row.zero .chips:empty{display:flex}
@@ -455,6 +459,10 @@ async function api(body){
   if(!j.ok)throw new Error(j.error||'Error');
   return j;
 }
+// Coincidencias con publicaciones de almacenspeedway.com (propuestas, por confirmar)
+let TIENDA={};
+const tiendaP=fetch('tienda.json').then(r=>r.ok?r.json():{}).then(j=>{TIENDA=j||{}}).catch(()=>{});
+const shopURL=h=>'https://almacenspeedway.com/products/'+encodeURIComponent(h);
 async function load(quiet){
   if(!API||!clave)return;
   try{
@@ -462,6 +470,7 @@ async function load(quiet){
     const j=await r.json();
     if(!j.ok){if(/clave/i.test(j.error||'')){showLogin('La clave no es correcta.');return}throw new Error(j.error)}
     if(busy)return; // no pisar cambios que aún se están guardando
+    await tiendaP;
     const m=new Map();for(const d of j.productos)m.set(d.id,prep(d));
     items=m;movs=(j.movimientos||[]).filter(x=>x.t).sort((a,b)=>b.t-a.t);
     loaded=true;lastSync=Date.now();syncNote();render();renderMovs();
@@ -531,7 +540,7 @@ function list(){
 function rowHTML(p){
   const ch=(p.sku?p.sku.split(/\s*,\s*/).filter(Boolean).map(x=>`<span class="chip sku">${esc(x)}</span>`).join(''):'')+(p.effi?`<span class="chip">Effi ${esc(p.effi)}</span>`:'')+(p.revisar?'<span class="tag">Revisar</span>':'');
   return `<div class="row${p.cantidad>0?'':' zero'}" data-id="${esc(p.id)}">
-   <div class="c1">${thumb(p,1)}<div class="info"><button class="nm" data-act="edit">${esc(p.nombre)}</button>${p.detalle?`<div class="dt">${esc(p.detalle)}</div>`:''}<div class="chips">${ch}</div></div></div>
+   <div class="c1">${thumb(p,1)}<div class="info"><button class="nm" data-act="edit">${esc(p.nombre)}</button>${p.detalle?`<div class="dt">${esc(p.detalle)}</div>`:''}<div class="chips">${ch}</div>${p.tienda?`<a class="shop" href="${shopURL(p.tienda.h)}" target="_blank" rel="noopener" title="Coincidencia propuesta, por confirmar">En la tienda: <b>${esc(p.tienda.t)}</b> · ${esc(p.tienda.s)} ↗</a>`:''}</div></div>
    <div class="c4 qty"><small>Existencia</small><b>${fmt(p.cantidad)}</b></div>
   </div>`;
 }
@@ -564,7 +573,8 @@ function kpis(){
 function prep(d){
   const t=Date.parse(d.actualizado)||0;
   const p={id:String(d.id),foto:d.foto||'',nombre:d.nombre||'(sin nombre)',detalle:d.detalle||'',sku:d.sku||'',effi:d.effi||'',otros:d.otros||'',cantidad:int(d.cantidad),revisar:!!d.revisar,actualizado:t,origen:d.origen||''};
-  p._h=norm([p.nombre,p.detalle,p.sku,p.effi,p.otros].join(' '));
+  p.tienda=TIENDA[p.id]||null;
+  p._h=norm([p.nombre,p.detalle,p.sku,p.effi,p.otros,p.tienda?.t,p.tienda?.s].join(' '));
   return p;
 }
 
