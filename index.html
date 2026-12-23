@@ -74,8 +74,13 @@ select{max-width:160px;height:44px;padding:0 8px;border:1px solid var(--line);ba
 .shop{display:block;font-size:12.5px;margin-top:4px;color:var(--mute);text-decoration:none;overflow-wrap:anywhere}
 .shop b{color:var(--ink);font-weight:500}
 .shop:hover b{text-decoration:underline}
-#list.grid .shop{display:none}
-.shopopts{margin-top:4px}.shopopts .shop{margin-top:2px;padding-left:10px}.shoplbl{font-size:12px;color:var(--mute)} #list.grid .shopopts{display:none}
+.shopopts{margin-top:4px}.shopopts .shop{margin-top:2px;padding-left:10px}.shoplbl{font-size:12px;color:var(--mute)}
+.shopopts summary{font-size:12.5px;color:var(--mute);cursor:pointer;padding:6px 0;list-style-position:inside}
+#list.grid .shop{font-size:12px;line-height:1.35;padding:6px 0;margin-top:2px}
+#list.grid .shop b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#list.grid .shop .sk{display:block;margin-top:2px}
+#list.grid .shopopts .shop{padding-left:0;border-top:1px solid rgba(0,0,0,.06)}
+#list.grid .shopopts summary{font-size:12px;padding:8px 0}
 .chip{font-size:11.5px;line-height:1;padding:4px 7px;border-radius:6px;background:var(--zone);color:var(--mute);font-variant-numeric:tabular-nums;font-weight:500}
 .chip.sku{background:light-dark(#edf5df,#26331a);color:light-dark(#3e561a,#c6e39a)}
 .row.zero .chips:empty{display:flex}
@@ -464,7 +469,7 @@ async function api(body){
 let TIENDA={};
 const tiendaP=fetch('tienda.json').then(r=>r.ok?r.json():{}).then(j=>{TIENDA=j||{}}).catch(()=>{});
 const shopURL=h=>'https://almacenspeedway.com/products/'+encodeURIComponent(h);
-const shopHTML=t=>{if(!t)return'';const a=o=>`<a class="shop" href="${shopURL(o.h)}" target="_blank" rel="noopener">${t.length>1?'':'En la tienda: '}<b>${esc(o.t)}</b> · ${esc(o.s)} ↗</a>`;return t.length>1?`<div class="shopopts"><span class="shoplbl">Opciones en la tienda (${t.length}):</span>${t.map(a).join('')}</div>`:a(t[0])};
+const shopHTML=t=>{if(!t)return'';const a=o=>`<a class="shop" href="${shopURL(o.h)}" target="_blank" rel="noopener">${t.length>1?'':'En la tienda: '}<b>${esc(o.t)}</b><span class="sk"> · ${esc(o.s)} ↗</span></a>`;if(t.length<2)return a(t[0]);if(st.v==='fotos')return`<details class="shopopts"><summary>${t.length} opciones en la tienda</summary>${t.map(a).join('')}</details>`;return`<div class="shopopts"><span class="shoplbl">Opciones en la tienda (${t.length}):</span>${t.map(a).join('')}</div>`};
 async function load(quiet){
   if(!API||!clave)return;
   try{
